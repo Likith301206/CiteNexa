@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Citation | CiteNexa</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2 class="logo">CiteNexa<span>.</span></h2>
+        <p class="menu-title">MENU</p>
+        <a href="/">Dashboard</a>
+        <a href="/generate" class="active">Generate Citation</a>
+        <a href="/references">My References</a>
+        <a href="/export">Export References</a>
+        <p class="menu-title">SETTINGS</p>
+        <a href="/settings">Settings</a>
+    </div>
+
+    <main class="main-content">
+
+        <header>
+            <div>
+                <h1>Generate Citation</h1>
+                <p>Create formatted academic references in seconds.</p>
+            </div>
+        </header>
+
+        <section class="recent-section">
+
+            <h2>Source Information</h2>
+
+            <form id="citationForm">
+
+                <label for="sourceType">Source Type</label>
+                <select id="sourceType" required>
+                    <option value="">Select source type</option>
+                    <option value="journal">Journal Article</option>
+                    <option value="book">Book</option>
+                    <option value="website">Website</option>
+                    <option value="conference">Conference Paper</option>
+                </select>
+
+                <label for="citationStyle">Citation Style</label>
+                <select id="citationStyle" required>
+                    <option value="IEEE">IEEE</option>
+                    <option value="APA">APA 7th Edition</option>
+                    <option value="MLA">MLA 9th Edition</option>
+                </select>
+
+                <label for="author">Author Name(s)</label>
+                <input
+                    type="text"
+                    id="author"
+                    placeholder="e.g. John Smith; David Miller"
+                    required
+                >
+                <small>Separate multiple authors using semicolons (;).</small>
+
+                <label for="title">Title</label>
+                <input
+                    type="text"
+                    id="title"
+                    placeholder="Enter title"
+                    required
+                >
+
+                <label for="publisher">Publisher</label>
+                <input
+                    type="text"
+                    id="publisher"
+                    placeholder="Enter publisher name"
+                >
+
+                <label for="journal">Journal / Conference Name</label>
+                <input
+                    type="text"
+                    id="journal"
+                    placeholder="Enter journal or conference name"
+                >
+
+                <label for="year">Publication Year</label>
+                <input
+                    type="number"
+                    id="year"
+                    placeholder="e.g. 2025"
+                    min="1000"
+                    max="9999"
+                >
+
+                <label for="volume">Volume</label>
+                <input
+                    type="text"
+                    id="volume"
+                    placeholder="e.g. 10"
+                >
+
+                <label for="issue">Issue</label>
+                <input
+                    type="text"
+                    id="issue"
+                    placeholder="e.g. 2"
+                >
+
+                <label for="pages">Page Range</label>
+                <input
+                    type="text"
+                    id="pages"
+                    placeholder="e.g. 20-30"
+                >
+
+                <label for="edition">Edition</label>
+                <input
+                    type="text"
+                    id="edition"
+                    placeholder="e.g. 2nd"
+                >
+
+                <label for="url">Website / Source URL</label>
+                <input
+                    type="url"
+                    id="url"
+                    placeholder="https://example.com"
+                >
+
+                <label for="doi">DOI</label>
+
+                <div class="doi-input-group" style="display: flex; gap: 10px; align-items: center;">
+
+                    <input
+                        type="text"
+                        id="doi"
+                        placeholder="e.g. 10.1000/xyz123"
+                        style="flex: 1;"
+                    >
+
+                    <button
+                        type="button"
+                        id="lookupDoiBtn"
+                        class="primary-btn"
+                    >
+                        Lookup DOI
+                    </button>
+
+                </div>
+
+                <p id="doiMessage"></p>
+
+                <label for="publicationDate">Publication Date</label>
+                <input
+                    type="date"
+                    id="publicationDate"
+                >
+
+                <label for="accessDate">Access Date</label>
+                <input
+                    type="date"
+                    id="accessDate"
+                >
+
+                <button type="submit" class="primary-btn">
+                    Generate Citation
+                </button>
+
+            </form>
+
+            <div id="resultBox" style="display:none; margin-top:30px;">
+
+                <h2>Generated Citation</h2>
+
+                <p id="citationResult"></p>
+
+                <button
+                    type="button"
+                    class="primary-btn"
+                    id="copyBtn"
+                >
+                    Copy Citation
+                </button>
+
+                <button
+                    type="button"
+                    class="primary-btn"
+                    id="saveBtn"
+                >
+                    Save Reference
+                </button>
+
+                <p id="saveMessage"></p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/generator.js') }}"></script>
+
+</body>
+</html>

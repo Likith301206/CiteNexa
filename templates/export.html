@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Export References | CiteNexa</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="sidebar">
+
+        <h2 class="logo">CiteNexa<span>.</span></h2>
+
+        <p class="menu-title">MENU</p>
+
+        <a href="/">Dashboard</a>
+        <a href="/generate">Generate Citation</a>
+        <a href="/references">My References</a>
+        <a href="/export" class="active">Export References</a>
+
+        <p class="menu-title">SETTINGS</p>
+        <a href="#">Settings</a>
+
+    </div>
+
+    <main class="main-content">
+
+        <header>
+            <div>
+                <h1>Export References</h1>
+                <p>Download and organize your research references.</p>
+            </div>
+        </header>
+
+        <section class="export-container">
+
+            <h2>Choose Export Format</h2>
+
+            <p class="export-description">
+                Export your saved research references into different
+                document formats suitable for academic work,
+                documentation and research writing.
+            </p>
+
+            <div class="export-options">
+
+                <!-- PDF Export -->
+                <div class="export-card">
+
+                    <div class="export-icon">PDF</div>
+
+                    <h3>PDF Document</h3>
+
+                    <p>
+                        Download your references as a professionally
+                        formatted PDF document. Suitable for printing,
+                        academic submissions and sharing.
+                    </p>
+
+                    <a href="/export/pdf" class="primary-btn">
+                        Download PDF
+                    </a>
+
+                </div>
+
+                <!-- TXT Export -->
+                <div class="export-card">
+
+                    <div class="export-icon txt-icon">TXT</div>
+
+                    <h3>Text Document</h3>
+
+                    <p>
+                        Export your references into a simple text file.
+                        Easy to read, edit and share across different
+                        applications.
+                    </p>
+
+                    <a href="/export/txt" class="primary-btn">
+                        Download TXT
+                    </a>
+
+                </div>
+
+                <!-- DOCX Export -->
+                <div class="export-card">
+
+                    <div class="export-icon docx-icon">DOCX</div>
+
+                    <h3>Word Document</h3>
+
+                    <p>
+                        Download an editable Microsoft Word document.
+                        Useful for incorporating references into
+                        assignments, reports and research papers.
+                    </p>
+
+                    <a href="/export/docx" class="primary-btn">
+                        Download DOCX
+                    </a>
+
+                </div>
+
+                <!-- BibTeX Export -->
+                <div class="export-card">
+
+                    <div class="export-icon bib-icon">BIB</div>
+
+                    <h3>BibTeX File</h3>
+
+                    <p>
+                        Export references in BibTeX format for LaTeX
+                        documents, academic publications and
+                        research writing.
+                    </p>
+
+                    <a href="/export/bibtex" class="primary-btn">
+                        Download BibTeX
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- Export Information -->
+            <div class="export-note">
+
+                <h3>Important Information</h3>
+
+                <p>
+                    All four export formats include your saved
+                    references from the CiteNexa database.
+                    Make sure your references are saved before
+                    downloading them.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

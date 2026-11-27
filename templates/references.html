@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My References | CiteNexa</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .reference-card { margin-bottom: 20px; }
+
+        .favorite-btn {
+            border: 1px solid #E2E8F0;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .favorite-btn.active {
+            background: #FFF8DB;
+            border-color: #F5C542;
+            color: #9A6700;
+        }
+
+        .notes-section { margin-top: 20px; }
+
+        .notes-section h4 { margin-bottom: 8px; }
+
+        .notes-section textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            resize: vertical;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        .notes-section button { margin-top: 10px; }
+
+        .details-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .details-box {
+            background: white;
+            width: 100%;
+            max-width: 700px;
+            padding: 30px;
+            border-radius: 14px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .details-row {
+            margin-bottom: 15px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .details-citation {
+            background: #F5F6F8;
+            padding: 18px;
+            border-radius: 8px;
+            margin-top: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .details-notes {
+            background: #F5F6F8;
+            padding: 15px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 { margin: 0; }
+
+        .edit-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px 20px;
+        }
+
+        .edit-field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .edit-field.full-width { grid-column: 1 / -1; }
+
+        .edit-field input,
+        .edit-field select,
+        .edit-field textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #CBD5E1;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font: inherit;
+        }
+
+        .edit-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .import-section {
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .import-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .import-btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            background: #0F766E;
+            color: white;
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            .edit-grid { grid-template-columns: 1fr; }
+            .edit-field.full-width { grid-column: auto; }
+            .details-box { padding: 20px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+        <h2 class="logo">CiteNexa<span>.</span></h2>
+
+        <p class="menu-title">MENU</p>
+
+        <a href="/">Dashboard</a>
+        <a href="/generate">Generate Citation</a>
+        <a href="/references" class="active">My References</a>
+        <a href="/export">Export References</a>
+
+        <p class="menu-title">SETTINGS</p>
+        <a href="#">Settings</a>
+
+    </div>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header>
+            <div>
+                <h1>My References</h1>
+                <p>Manage all your saved research references.</p>
+            </div>
+
+            <a href="/generate" class="primary-btn">
+                + Add Reference
+            </a>
+        </header>
+
+
+        <section class="reference-container">
+
+            <!-- IMPORT REFERENCES -->
+            <div class="import-section">
+
+                <div class="import-info">
+                    <h3>Import References</h3>
+                    <p>Import multiple references using BibTeX or RIS files.</p>
+                </div>
+
+                <div class="import-controls">
+
+                    <input
+                        type="file"
+                        id="referenceFile"
+                        accept=".bib,.ris"
+                    >
+
+                    <button
+                        type="button"
+                        onclick="importReferences()"
+                        class="import-btn"
+                    >
+                        Import File
+                    </button>
+
+                </div>
+
+                <p id="importMessage"></p>
+
+            </div>
+
+
+            <!-- SEARCH, FILTER AND SORT -->
+            <div class="reference-toolbar">
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search by author, title, journal, DOI..."
+                >
+
+                <select id="styleFilter">
+                    <option value="">All Citation Styles</option>
+                    <option value="IEEE">IEEE</option>
+                    <option value="APA">APA</option>
+                    <option value="MLA">MLA</option>
+                </select>
+
+                <select id="typeFilter">
+                    <option value="">All Source Types</option>
+                    <option value="book">Book</option>
+                    <option value="journal">Journal Article</option>
+                    <option value="website">Website</option>
+                    <option value="conference">Conference Paper</option>
+                </select>
+
+                <select id="favoriteFilter">
+                    <option value="">All References</option>
+                    <option value="favorites">Favorites Only</option>
+                    <option value="normal">Non-Favorites</option>
+                </select>
+
+                <select id="sortFilter">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="az">Title (A–Z)</option>
+                </select>
+
+                <span id="referenceCount">Loading references...</span>
+
+            </div>
+
+
+            <!-- BULK ACTIONS -->
+            <div id="bulkActions" style="
+                display:flex;
+                align-items:center;
+                gap:18px;
+                flex-wrap:wrap;
+                margin:20px 0;
+                padding:15px;
+                background:white;
+                border:1px solid #E2E8F0;
+                border-radius:10px;
+            ">
+
+                <label style="display:flex;align-items:center;gap:8px;">
+                    <input type="checkbox" id="selectAllReferences">
+                    Select All
+                </label>
+
+                <span id="selectedCount">0 selected</span>
+
+                <button
+                    type="button"
+                    id="bulkDeleteBtn"
+                    class="delete-btn"
+                    disabled
+                    onclick="deleteSelectedReferences()"
+                >
+                    Delete Selected
+                </button>
+
+            </div>
+
+
+            <!-- REFERENCES LIST -->
+            <div id="referencesList">
+
+                <p class="empty-message">
+                    Loading your references...
+                </p>
+
+            </div>
+
+
+            <!-- DETAILS MODAL -->
+            <div id="detailsModal" class="details-modal">
+
+                <div class="details-box">
+
+                    <div class="modal-header">
+
+                        <h2>Reference Details</h2>
+
+                        <button
+                            type="button"
+                            class="delete-btn"
+                            onclick="closeReferenceDetails()"
+                        >
+                            Close
+                        </button>
+
+                    </div>
+
+                    <div id="detailsContent"></div>
+
+                </div>
+
+            </div>
+
+
+            <!-- EDIT REFERENCE FORM -->
+            <div id="editFormContainer" style="display:none;">
+
+                <h2>Edit Reference</h2>
+
+                <form id="editReferenceForm">
+
+                    <input type="hidden" id="editReferenceId">
+
+                    <div class="edit-grid">
+
+                        <div class="edit-field">
+                            <label for="editSourceType">Source Type</label>
+
+                            <select id="editSourceType" required>
+                                <option value="book">Book</option>
+                                <option value="journal">Journal Article</option>
+                                <option value="website">Website</option>
+                                <option value="conference">Conference Paper</option>
+                            </select>
+                        </div>
+
+                        <div class="edit-field">
+                            <label for="editCitationStyle">Citation Style</label>
+
+                            <select id="editCitationStyle" required>
+                                <option value="IEEE">IEEE</option>
+                                <option value="APA">APA 7th Edition</option>
+                                <option value="MLA">MLA 9th Edition</option>
+                            </select>
+                        </div>
+
+                        <div class="edit-field full-width">
+                            <label for="editAuthor">Author</label>
+                            <input type="text" id="editAuthor" required>
+                        </div>
+
+                        <div class="edit-field full-width">
+                            <label for="editTitle">Title</label>
+                            <input type="text" id="editTitle" required>
+                        </div>
+
+                        <div class="edit-field">
+                            <label for="editPublisher">Publisher</label>
+                            <input type="text" id="editPublisher">
+                        </div>
+
+                        <div class="edit-field">
+                            <label for="editJournal">Journal / Conference</label>
+                            <input type="text" id="editJournal">
+                        </div>
+
+                        <div class="edit-field">
+                            <label for="editYear">Publication Year</label>
+                            <input type="text" id="editYear">
+                        </div>
+
+                        <div class="edit-field">
+                            <label for="editVolume">Volume</label>
+                            <input type="text" id="editVolume">
+                        </div>
+
+                        <div class="edit-field">
+                            <label for="editIssue">Issue</label>
+                            <input type="text" id="editIssue">
+                        </div>
+
+                        <div class="edit-field">
+                            <label for="editPages">Page Range</label>
+                            <input type="text" id="editPages">
+                        </div>
+
+                        <div class="edit-field full-width">
+                            <label for="editDOI">DOI</label>
+                            <input type="text" id="editDOI">
+                        </div>
+
+                        <div class="edit-field full-width">
+                            <label for="editURL">Source URL</label>
+                            <input type="url" id="editURL">
+                        </div>
+
+                        <div class="edit-field full-width">
+                            <label for="editCitation">Generated Citation</label>
+                            <textarea id="editCitation" rows="4" required></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="edit-actions">
+
+                        <button type="submit" class="primary-btn">
+                            Update Reference
+                        </button>
+
+                        <button
+                            type="button"
+                            class="secondary-btn"
+                            onclick="cancelEdit()"
+                        >
+                            Cancel
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <p id="editMessage"></p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script>
+
+        // =====================================
+        // GLOBAL VARIABLES
+        // =====================================
+
+        let allReferences = [];
+        let selectedReferenceIds = new Set();
+
+
+        // =====================================
+        // LOAD REFERENCES
+        // =====================================
+
+        async function loadReferences() {
+
+            try {
+
+                const response = await fetch("/api/references");
+
+                if (!response.ok) {
+                    throw new Error("Unable to load references.");
+                }
+
+                allReferences = await response.json();
+
+                const existingIds = new Set(
+                    allReferences.map(ref => Number(ref.id))
+                );
+
+                selectedReferenceIds = new Set(
+                    [...selectedReferenceIds].filter(
+                        id => existingIds.has(Number(id))
+                    )
+                );
+
+                applyFilters();
+
+            } catch (error) {
+
+                document.getElementById("referencesList").innerHTML = `
+                    <div class="empty-message">
+                        <h3>Unable to load references</h3>
+                        <p>Please refresh the page and try again.</p>
+                    </div>
+                `;
+
+            }
+
+        }
+
+
+        // =====================================
+        // DISPLAY REFERENCES
+        // =====================================
+
+        function displayReferences(references) {
+
+            const container =
+                document.getElementById("referencesList");
+
+            const count =
+                document.getElementById("referenceCount");
+
+            count.textContent =
+                references.length + " References";
+
+            if (references.length === 0) {
+
+                container.innerHTML = `
+                    <div class="empty-message">
+                        <h3>No references found</h3>
+                        <p>Generate and save your first citation.</p>
+                        <br>
+                        <a href="/generate" class="primary-btn">
+                            Generate Citation
+                        </a>
+                    </div>
+                `;
+
+                updateBulkActions(references);
+                return;
+
+            }
+
+            container.innerHTML = references.map(ref => `
+
+                <div class="reference-card">
+
+                    <div style="margin-bottom:12px;">
+
+                        <label style="display:flex;align-items:center;gap:8px;">
+
+                            <input
+                                type="checkbox"
+                                class="reference-checkbox"
+                                data-id="${ref.id}"
+                                ${selectedReferenceIds.has(Number(ref.id)) ? "checked" : ""}
+                                onchange="toggleReferenceSelection(${ref.id}, this.checked)"
+                            >
+
+                            Select Reference
+
+                        </label>
+
+                    </div>
+
+                    <div class="reference-header">
+
+                        <span class="reference-badge">
+                            ${escapeHTML(ref.citation_style)}
+                        </span>
+
+                        <span class="source-label">
+                            ${escapeHTML(ref.source_type)}
+                        </span>
+
+                        <button
+                            type="button"
+                            class="favorite-btn ${ref.is_favorite ? "active" : ""}"
+                            onclick="toggleFavorite(${ref.id})"
+                        >
+                            ${ref.is_favorite ? "⭐ Favorited" : "☆ Add Favorite"}
+                        </button>
+
+                    </div>
+
+                    <h3>${escapeHTML(ref.title)}</h3>
+
+                    <p class="reference-author">
+                        ${escapeHTML(ref.author)}
+                    </p>
+
+                    <div class="citation-text">
+                        ${escapeHTML(ref.citation)}
+                    </div>
+
+                    <div class="notes-section">
+
+                        <h4>📝 Personal Notes</h4>
+
+                        <textarea
+                            id="notes-${ref.id}"
+                            rows="3"
+                            placeholder="Write your research notes here..."
+                        >${escapeHTML(ref.notes || "")}</textarea>
+
+                        <button
+                            type="button"
+                            class="primary-btn"
+                            onclick="saveNotes(${ref.id})"
+                        >
+                            Save Notes
+                        </button>
+
+                    </div>
+
+                    <div class="reference-actions">
+
+                        <button
+                            onclick="viewReference(${ref.id})"
+                            class="secondary-btn"
+                        >
+                            View
+                        </button>
+
+                        <button
+                            onclick="copyCitation(${ref.id})"
+                            class="secondary-btn"
+                        >
+                            Copy
+                        </button>
+
+                        <button
+                            onclick="editReference(${ref.id})"
+                            class="secondary-btn"
+                        >
+                            Edit
+                        </button>
+
+                        <button
+                            onclick="deleteReference(${ref.id})"
+                            class="delete-btn"
+                        >
+                            Delete
+                        </button>
+
+                    </div>
+
+                </div>
+
+            `).join("");
+
+            updateBulkActions(references);
+
+        }
+
+
+        // =====================================
+        // ESCAPE HTML
+        // =====================================
+
+        function escapeHTML(value) {
+
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+
+        }
+
+
+        // =====================================
+        // VIEW REFERENCE DETAILS
+        // =====================================
+
+        function viewReference(id) {
+
+            const reference = allReferences.find(
+                ref => Number(ref.id) === Number(id)
+            );
+
+            if (!reference) {
+                alert("Reference not found.");
+                return;
+            }
+
+            const fields = [
+                ["Title", reference.title],
+                ["Author", reference.author],
+                ["Source Type", reference.source_type],
+                ["Citation Style", reference.citation_style],
+                ["Publication Year", reference.publication_year],
+                ["Publisher", reference.publisher],
+                ["Journal / Conference", reference.journal],
+                ["Volume", reference.volume],
+                ["Issue", reference.issue],
+                ["Pages", reference.pages],
+                ["DOI", reference.doi],
+                ["URL", reference.url],
+                ["Date Added", reference.created_at],
+                ["Favorite", reference.is_favorite ? "Yes" : "No"]
+            ];
+
+            let detailsHTML = fields.map(([label, value]) => `
+
+                <div class="details-row">
+                    <strong>${escapeHTML(label)}:</strong>
+                    ${escapeHTML(value || "Not available")}
+                </div>
+
+            `).join("");
+
+            detailsHTML += `
+
+                <hr style="margin:20px 0;">
+
+                <h3>Generated Citation</h3>
+
+                <div class="details-citation">
+                    ${escapeHTML(reference.citation)}
+                </div>
+
+                <h3 style="margin-top:20px;">Personal Notes</h3>
+
+                <div class="details-notes">
+                    ${escapeHTML(reference.notes || "No personal notes added.")}
+                </div>
+
+            `;
+
+            document.getElementById("detailsContent").innerHTML =
+                detailsHTML;
+
+            document.getElementById("detailsModal").style.display = "flex";
+
+        }
+
+
+        // =====================================
+        // CLOSE DETAILS MODAL
+        // =====================================
+
+        function closeReferenceDetails() {
+
+            document.getElementById("detailsModal").style.display = "none";
+
+        }
+
+        document.getElementById("detailsModal")
+            .addEventListener("click", function(event) {
+
+                if (event.target === this) {
+                    closeReferenceDetails();
+                }
+
+            });
+
+
+        // =====================================
+        // TOGGLE FAVORITE
+        // =====================================
+
+        async function toggleFavorite(id) {
+
+            const reference = allReferences.find(
+                ref => Number(ref.id) === Number(id)
+            );
+
+            if (!reference) return;
+
+            try {
+
+                const response = await fetch(`/api/references/${id}`, {
+
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        is_favorite: !reference.is_favorite
+                    })
+
+                });
+
+                if (!response.ok) {
+                    throw new Error("Unable to update favorite.");
+                }
+
+                await loadReferences();
+
+            } catch (error) {
+
+                alert(error.message);
+
+            }
+
+        }
+
+
+        // =====================================
+        // SAVE PERSONAL NOTES
+        // =====================================
+
+        async function saveNotes(id) {
+
+            const reference = allReferences.find(
+                ref => Number(ref.id) === Number(id)
+            );
+
+            if (!reference) return;
+
+            const notes =
+                document.getElementById(`notes-${id}`).value;
+
+            try {
+
+                const response = await fetch(`/api/references/${id}`, {
+
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({ notes })
+
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.message || "Unable to save notes."
+                    );
+                }
+
+                reference.notes = notes;
+
+                alert("Personal notes saved successfully!");
+
+            } catch (error) {
+
+                alert(error.message);
+
+            }
+
+        }
+
+
+        // =====================================
+        // COPY CITATION
+        // =====================================
+
+        async function copyCitation(id) {
+
+            const reference = allReferences.find(
+                ref => Number(ref.id) === Number(id)
+            );
+
+            if (!reference) return;
+
+            try {
+
+                await navigator.clipboard.writeText(reference.citation);
+
+                alert("Citation copied successfully!");
+
+            } catch (error) {
+
+                alert("Unable to copy citation.");
+
+            }
+
+        }
+
+
+        // =====================================
+        // DELETE INDIVIDUAL REFERENCE
+        // =====================================
+
+        async function deleteReference(id) {
+
+            if (!confirm("Are you sure you want to delete this reference?")) {
+                return;
+            }
+
+            try {
+
+                const response = await fetch(`/api/references/${id}`, {
+                    method: "DELETE"
+                });
+
+                if (response.ok) {
+
+                    selectedReferenceIds.delete(Number(id));
+
+                    await loadReferences();
+
+                } else {
+
+                    alert("Unable to delete reference.");
+
+                }
+
+            } catch (error) {
+
+                alert("Something went wrong while deleting the reference.");
+
+            }
+
+        }
+
+
+        // =====================================
+        // EDIT REFERENCE
+        // =====================================
+
+        function editReference(id) {
+
+            const reference = allReferences.find(
+                ref => Number(ref.id) === Number(id)
+            );
+
+            if (!reference) {
+                alert("Reference not found.");
+                return;
+            }
+
+            document.getElementById("editReferenceId").value = reference.id;
+
+            document.getElementById("editSourceType").value =
+                reference.source_type || "book";
+
+            document.getElementById("editCitationStyle").value =
+                reference.citation_style || "IEEE";
+
+            document.getElementById("editAuthor").value =
+                reference.author || "";
+
+            document.getElementById("editTitle").value =
+                reference.title || "";
+
+            document.getElementById("editPublisher").value =
+                reference.publisher || "";
+
+            document.getElementById("editJournal").value =
+                reference.journal || "";
+
+            document.getElementById("editYear").value =
+                reference.publication_year || "";
+
+            document.getElementById("editVolume").value =
+                reference.volume || "";
+
+            document.getElementById("editIssue").value =
+                reference.issue || "";
+
+            document.getElementById("editPages").value =
+                reference.pages || "";
+
+            document.getElementById("editDOI").value =
+                reference.doi || "";
+
+            document.getElementById("editURL").value =
+                reference.url || "";
+
+            document.getElementById("editCitation").value =
+                reference.citation || "";
+
+            document.getElementById("referencesList").style.display = "none";
+
+            document.querySelector(".reference-toolbar").style.display = "none";
+
+            document.getElementById("bulkActions").style.display = "none";
+
+            document.querySelector(".import-section").style.display = "none";
+
+            document.getElementById("editFormContainer").style.display = "block";
+
+            document.getElementById("editMessage").textContent = "";
+
+            document.getElementById("editFormContainer").scrollIntoView({
+                behavior: "smooth"
+            });
+
+        }
+
+
+        // =====================================
+        // CANCEL EDIT
+        // =====================================
+
+        function cancelEdit() {
+
+            document.getElementById("editFormContainer").style.display = "none";
+
+            document.getElementById("referencesList").style.display = "block";
+
+            document.querySelector(".reference-toolbar").style.display = "flex";
+
+            document.getElementById("bulkActions").style.display = "flex";
+
+            document.querySelector(".import-section").style.display = "block";
+
+            applyFilters();
+
+        }
+
+
+        // =====================================
+        // UPDATE REFERENCE
+        // =====================================
+
+        document.getElementById("editReferenceForm")
+            .addEventListener("submit", async function(event) {
+
+                event.preventDefault();
+
+                const id =
+                    document.getElementById("editReferenceId").value;
+
+                const updatedData = {
+
+                    source_type:
+                        document.getElementById("editSourceType").value,
+
+                    citation_style:
+                        document.getElementById("editCitationStyle").value,
+
+                    author:
+                        document.getElementById("editAuthor").value.trim(),
+
+                    title:
+                        document.getElementById("editTitle").value.trim(),
+
+                    publisher:
+                        document.getElementById("editPublisher").value.trim(),
+
+                    journal:
+                        document.getElementById("editJournal").value.trim(),
+
+                    publication_year:
+                        document.getElementById("editYear").value.trim(),
+
+                    volume:
+                        document.getElementById("editVolume").value.trim(),
+
+                    issue:
+                        document.getElementById("editIssue").value.trim(),
+
+                    pages:
+                        document.getElementById("editPages").value.trim(),
+
+                    doi:
+                        document.getElementById("editDOI").value.trim(),
+
+                    url:
+                        document.getElementById("editURL").value.trim(),
+
+                    citation:
+                        document.getElementById("editCitation").value.trim()
+
+                };
+
+                try {
+
+                    const response = await fetch(`/api/references/${id}`, {
+
+                        method: "PUT",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify(updatedData)
+
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok) {
+
+                        alert("Reference updated successfully!");
+
+                        cancelEdit();
+
+                        await loadReferences();
+
+                    } else {
+
+                        document.getElementById("editMessage").textContent =
+                            result.message || "Unable to update reference.";
+
+                    }
+
+                } catch (error) {
+
+                    document.getElementById("editMessage").textContent =
+                        "Something went wrong. Please try again.";
+
+                }
+
+            });
+
+
+        // =====================================
+        // SELECT INDIVIDUAL REFERENCE
+        // =====================================
+
+        function toggleReferenceSelection(id, checked) {
+
+            id = Number(id);
+
+            if (checked) {
+                selectedReferenceIds.add(id);
+            } else {
+                selectedReferenceIds.delete(id);
+            }
+
+            updateBulkActions(getVisibleReferences());
+
+        }
+
+
+        // =====================================
+        // GET VISIBLE REFERENCES
+        // =====================================
+
+        function getVisibleReferences() {
+
+            return [...document.querySelectorAll(
+                "#referencesList .reference-checkbox"
+            )].map(checkbox => Number(checkbox.dataset.id));
+
+        }
+
+
+        // =====================================
+        // SELECT ALL REFERENCES
+        // =====================================
+
+        document.getElementById("selectAllReferences")
+            .addEventListener("change", function() {
+
+                const visibleIds = getVisibleReferences();
+
+                if (this.checked) {
+
+                    visibleIds.forEach(id => selectedReferenceIds.add(id));
+
+                } else {
+
+                    visibleIds.forEach(id => selectedReferenceIds.delete(id));
+
+                }
+
+                applyFilters();
+
+            });
+
+
+        // =====================================
+        // UPDATE BULK ACTIONS
+        // =====================================
+
+        function updateBulkActions(references = []) {
+
+            const selectedCount =
+                document.getElementById("selectedCount");
+
+            const deleteBtn =
+                document.getElementById("bulkDeleteBtn");
+
+            const selectAll =
+                document.getElementById("selectAllReferences");
+
+            const visibleIds = references.map(ref =>
+                Number(typeof ref === "object" ? ref.id : ref)
+            );
+
+            const visibleSelectedCount = visibleIds.filter(
+                id => selectedReferenceIds.has(id)
+            ).length;
+
+            selectedCount.textContent =
+                selectedReferenceIds.size + " selected";
+
+            deleteBtn.disabled =
+                selectedReferenceIds.size === 0;
+
+            selectAll.checked =
+                visibleIds.length > 0 &&
+                visibleSelectedCount === visibleIds.length;
+
+            selectAll.indeterminate =
+                visibleSelectedCount > 0 &&
+                visibleSelectedCount < visibleIds.length;
+
+        }
+
+
+        // =====================================
+        // BULK DELETE
+        // =====================================
+
+        async function deleteSelectedReferences() {
+
+            const ids = [...selectedReferenceIds];
+
+            if (ids.length === 0) return;
+
+            if (!confirm(
+                `Are you sure you want to delete ${ids.length} selected references?`
+            )) {
+                return;
+            }
+
+            const deleteBtn =
+                document.getElementById("bulkDeleteBtn");
+
+            deleteBtn.disabled = true;
+
+            try {
+
+                const results = await Promise.all(
+                    ids.map(id =>
+                        fetch(`/api/references/${id}`, {
+                            method: "DELETE"
+                        })
+                    )
+                );
+
+                const allSuccessful = results.every(
+                    response => response.ok
+                );
+
+                if (allSuccessful) {
+
+                    selectedReferenceIds.clear();
+
+                    alert("Selected references deleted successfully!");
+
+                } else {
+
+                    alert("Some references could not be deleted.");
+
+                }
+
+                await loadReferences();
+
+            } catch (error) {
+
+                alert("Something went wrong while deleting references.");
+
+                await loadReferences();
+
+            } finally {
+
+                updateBulkActions(getVisibleReferences());
+
+            }
+
+        }
+
+
+        // =====================================
+        // IMPORT BIBTEX / RIS REFERENCES
+        // =====================================
+
+        async function importReferences() {
+
+            const fileInput =
+                document.getElementById("referenceFile");
+
+            const message =
+                document.getElementById("importMessage");
+
+            if (!fileInput.files.length) {
+
+                message.textContent =
+                    "Please select a .bib or .ris file.";
+
+                return;
+
+            }
+
+            const file = fileInput.files[0];
+
+            const formData = new FormData();
+
+            formData.append("file", file);
+
+            message.textContent = "Importing references...";
+
+            try {
+
+                const response = await fetch(
+                    "/api/import-references",
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok) {
+
+                    message.textContent =
+                        result.message || "Import failed.";
+
+                    return;
+
+                }
+
+                message.textContent =
+                    `${result.message} Imported: ${result.imported}, Skipped: ${result.skipped}.`;
+
+                fileInput.value = "";
+
+                await loadReferences();
+
+            } catch (error) {
+
+                message.textContent =
+                    "Unable to import references. Please try again.";
+
+            }
+
+        }
+
+
+        // =====================================
+        // SEARCH, FILTER AND SORT
+        // =====================================
+
+        function applyFilters() {
+
+            const query =
+                document.getElementById("searchInput").value.toLowerCase();
+
+            const style =
+                document.getElementById("styleFilter").value;
+
+            const type =
+                document.getElementById("typeFilter").value;
+
+            const favoriteFilter =
+                document.getElementById("favoriteFilter").value;
+
+            const sort =
+                document.getElementById("sortFilter").value;
+
+
+            let filtered = allReferences.filter(ref => {
+
+                const searchableFields = [
+
+                    ref.author,
+                    ref.title,
+                    ref.citation,
+                    ref.publisher,
+                    ref.journal,
+                    ref.doi,
+                    ref.url,
+                    ref.publication_year
+
+                ];
+
+                const matchesSearch = searchableFields.some(value =>
+                    String(value || "").toLowerCase().includes(query)
+                );
+
+                const matchesStyle =
+                    !style || ref.citation_style === style;
+
+                const matchesType =
+                    !type || ref.source_type === type;
+
+                const matchesFavorite =
+                    favoriteFilter === "favorites"
+                        ? ref.is_favorite === true
+                        : favoriteFilter === "normal"
+                            ? ref.is_favorite !== true
+                            : true;
+
+                return matchesSearch &&
+                    matchesStyle &&
+                    matchesType &&
+                    matchesFavorite;
+
+            });
+
+
+            if (sort === "newest") {
+
+                filtered.sort((a, b) =>
+                    new Date(b.created_at) - new Date(a.created_at)
+                );
+
+            } else if (sort === "oldest") {
+
+                filtered.sort((a, b) =>
+                    new Date(a.created_at) - new Date(b.created_at)
+                );
+
+            } else if (sort === "az") {
+
+                filtered.sort((a, b) =>
+                    String(a.title || "").localeCompare(String(b.title || ""))
+                );
+
+            }
+
+            displayReferences(filtered);
+
+        }
+
+
+        // =====================================
+        // FILTER LISTENERS
+        // =====================================
+
+        document.getElementById("searchInput")
+            .addEventListener("input", applyFilters);
+
+        document.getElementById("styleFilter")
+            .addEventListener("change", applyFilters);
+
+        document.getElementById("typeFilter")
+            .addEventListener("change", applyFilters);
+
+        document.getElementById("favoriteFilter")
+            .addEventListener("change", applyFilters);
+
+        document.getElementById("sortFilter")
+            .addEventListener("change", applyFilters);
+
+
+        // =====================================
+        // INITIAL LOAD
+        // =====================================
+
+        loadReferences();
+
+    </script>
+
+</body>
+</html>

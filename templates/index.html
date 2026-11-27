@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CiteNexa | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="sidebar">
+
+        <h2 class="logo">CiteNexa<span>.</span></h2>
+
+        <p class="menu-title">MENU</p>
+
+    <a href="/" class="active">Dashboard</a>
+    <a href="/generate">Generate Citation</a>
+    <a href="/references">My References</a>
+    <a href="/export">Export References</a>
+    <a href="/settings">Settings</a>
+        <p class="menu-title">WORKSPACE</p>
+
+        <a href="/references">Manage References</a>
+        <a href="/export">Export Library</a>
+
+    </div>
+
+    <main class="main-content">
+
+        <!-- HEADER -->
+
+        <header>
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome to your CiteNexa research workspace.</p>
+            </div>
+
+            <a href="/generate" class="primary-btn">
+                + New Citation
+            </a>
+
+        </header>
+
+
+        <!-- MAIN STATISTICS -->
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <p>Total References</p>
+                <h2>{{ total_references }}</h2>
+                <span>Research sources saved</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Citations Generated</p>
+                <h2>{{ citations_generated }}</h2>
+                <span>Saved citations</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Citation Styles Used</p>
+                <h2>{{ citation_styles }}</h2>
+                <span>Different citation styles</span>
+            </div>
+
+        </section>
+
+
+        <!-- CITATION STYLE STATISTICS -->
+
+        <section class="recent-section">
+
+            <h2>Reference Statistics</h2>
+
+            <div class="stats">
+
+                <div class="stat-card">
+                    <p>IEEE References</p>
+                    <h2>{{ style_stats.get('IEEE', 0) }}</h2>
+                    <span>IEEE citation style</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>APA References</p>
+                    <h2>{{ style_stats.get('APA', 0) + style_stats.get('APA 7', 0) }}</h2>
+                    <span>APA citation style</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>MLA References</p>
+                    <h2>{{ style_stats.get('MLA', 0) + style_stats.get('MLA 9', 0) }}</h2>
+                    <span>MLA citation style</span>
+                </div>
+
+            </div>
+
+
+            <!-- SOURCE TYPE STATISTICS -->
+
+            <h2 style="margin-top: 30px;">Source Type Statistics</h2>
+
+            <div class="stats">
+
+                <div class="stat-card">
+                    <p>Journal Articles</p>
+                    <h2>{{ source_stats.get('journal', 0) }}</h2>
+                    <span>Journal publications</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Books</p>
+                    <h2>{{ source_stats.get('book', 0) }}</h2>
+                    <span>Book references</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Websites</p>
+                    <h2>{{ source_stats.get('website', 0) }}</h2>
+                    <span>Online sources</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Conference Papers</p>
+                    <h2>{{ source_stats.get('conference', 0) }}</h2>
+                    <span>Conference publications</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- WELCOME CARD -->
+
+        <section class="welcome-card">
+
+            <div>
+
+                <h2>Manage Your Research References</h2>
+
+                <p>
+                    Generate citations, organize academic references,
+                    retrieve publication details and export your research
+                    library in multiple formats.
+                </p>
+
+                <a href="/generate" class="primary-btn">
+                    Generate Your First Citation
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- RECENT REFERENCES -->
+
+        <section class="recent-section">
+
+            <h2>Recent References</h2>
+
+            {% if recent_references %}
+
+                {% for ref in recent_references %}
+
+                    <div class="dashboard-reference">
+
+                        <div>
+                            <h3>{{ ref.title }}</h3>
+                            <p>{{ ref.author }}</p>
+
+                            {% if ref.publication_year %}
+                                <small>{{ ref.publication_year }}</small>
+                            {% endif %}
+                        </div>
+
+                        <span class="reference-badge">
+                            {{ ref.citation_style }}
+                        </span>
+
+                    </div>
+
+                {% endfor %}
+
+                <br>
+
+                <a href="/references">
+                    View All References →
+                </a>
+
+            {% else %}
+
+                <p class="empty-message">
+                    No references added yet.
+                    Start by generating your first citation.
+                </p>
+
+                <a href="/generate" class="primary-btn">
+                    Create Your First Reference
+                </a>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</body>
+</html>

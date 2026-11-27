@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings | CiteNexa</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fa;
+            color: #172b4d;
+        }
+
+        header {
+            background: #101d35;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            color: #20c6b2;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .heading p {
+            color: #718096;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 22px;
+            color: #101d35;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce3eb;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #20b9a8;
+        }
+
+        input[readonly] {
+            background: #f2f5f8;
+            color: #718096;
+        }
+
+        button {
+            background: #16a995;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #108777;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .success {
+            background: #e8f8f2;
+            color: #16845c;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #c0392b;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            .card {
+                padding: 22px;
+            }
+
+            .heading h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>CiteNexa</h2>
+
+    <nav>
+        <a href="{{ url_for('home') }}">Dashboard</a>
+        <a href="{{ url_for('references') }}">My References</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Settings</h1>
+        <p>Manage your account and application preferences.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- Account Details -->
+    <div class="card">
+        <h2>Account Details</h2>
+
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text"
+                   value="{{ user.username }}"
+                   readonly>
+        </div>
+
+        <div class="form-group">
+            <label>Email Address</label>
+            <input type="email"
+                   value="{{ user.email }}"
+                   readonly>
+        </div>
+    </div>
+
+    <!-- Change Password -->
+    <div class="card">
+        <h2>Change Password</h2>
+
+        <form method="POST" action="{{ url_for('settings') }}">
+
+            <div class="form-group">
+                <label>Current Password</label>
+                <input type="password"
+                       name="current_password"
+                       placeholder="Enter current password"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>New Password</label>
+                <input type="password"
+                       name="new_password"
+                       placeholder="Enter new password"
+                       minlength="8"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Confirm New Password</label>
+                <input type="password"
+                       name="confirm_password"
+                       placeholder="Confirm new password"
+                       minlength="8"
+                       required>
+            </div>
+
+            <button type="submit">Update Password</button>
+
+        </form>
+    </div>
+
+</div>
+
+</body>
+</html>
