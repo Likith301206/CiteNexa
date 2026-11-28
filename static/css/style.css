@@ -940,3 +940,104 @@ form button {
     background: #eafaf5;
     color: #16845c;
 }
+/* =====================================
+   CITENEXA MOBILE ALIGNMENT FIX
+===================================== */
+
+@media (max-width: 768px) {
+
+    html, body {
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    .main-content,
+    .reference-container,
+    .reference-card,
+    .import-section,
+    .export-container,
+    #resultBox {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    /* Generated Citation */
+
+    #resultBox {
+        padding: 18px;
+    }
+
+    #citationResult {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    #resultBox button {
+        margin: 10px 8px 0 0;
+        max-width: 100%;
+    }
+
+    /* Import References */
+
+    .import-section {
+        padding: 18px;
+        overflow: hidden;
+    }
+
+    .import-controls {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .import-controls input {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        font-size: 13px;
+    }
+
+    .import-controls button {
+        align-self: flex-start;
+    }
+
+    /* Reference Cards */
+
+    .reference-card {
+        padding: 16px;
+        overflow: hidden;
+    }
+
+    .reference-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .reference-card h3,
+    .reference-author,
+    .citation-text {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .reference-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .reference-actions button {
+        flex: 1 1 100px;
+        min-width: 0;
+        white-space: nowrap;
+    }
+
+    .reference-card button {
+        max-width: 100%;
+    }
+
+}
